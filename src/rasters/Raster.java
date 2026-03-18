@@ -53,6 +53,7 @@ public interface Raster {
      * @param color
      *            pixel color
      */
+
     void setPixel(int x, int y, int color);
 
     Graphics getGraphics();

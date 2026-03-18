@@ -1,13 +1,10 @@
 package rasterizers;
 
-import models.Line;
+import models.shapes.Line;
+import models.enums.LineStyle;
 
 import java.awt.*;
 
-public interface Rasterizer {
-
-    void setColor(Color color);
-
-    void rasterize(Line line);
-
+public interface Rasterizer<T> {
+    void rasterize(T shape, LineStyle style, Color color, int thickness);
 }
