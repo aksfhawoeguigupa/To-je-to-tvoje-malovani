@@ -19,22 +19,32 @@ public class CircleRasterizer implements Rasterizer<Circle>{
         int cy = circle.getY();
         int radius = circle.getRadius();
 
-        int x = 0;
-        int y = radius;
-        // Rozhodovací parametr algoritmu
-        int p = 3 - 2 * radius;
+        // 1. Spočítáme vnější a vnitřní hranici kružnice
+        double rOut = radius + (thickness / 2.0);
+        double rIn = radius - (thickness / 2.0);
+        if (rIn < 0) rIn = 0; // Poloměr nesmí jít do mínusu
 
-        // Počítáme jen osminu kruhu (dokud se X a Y nepotkají)
-        while (x <= y) {
-            drawCirclePoints(cx, cy, x, y, color);
+        // 2. Ohraničující čtverec: Jak daleko od středu musíme kontrolovat pixely
+        int boundingBox = (int) Math.ceil(rOut);
 
-            if (p < 0) {
-                p = p + 4 * x + 6;
-            } else {
-                p = p + 4 * (x - y) + 10;
-                y--; // Posuneme se o pixel dolů
+        // 3. Projdeme všechny pixely v tomto čtverci
+        for (int x = cx - boundingBox; x <= cx + boundingBox; x++) {
+            for (int y = cy - boundingBox; y <= cy + boundingBox; y++) {
+
+                // Kolik pixelů je to od středu na ose X a Y
+                int dx = x - cx;
+                int dy = y - cy;
+
+                // Pythagoras: a^2 + b^2 = c^2 (výpočet přesné vzdálenosti od středu)
+                double distance = Math.sqrt(dx * dx + dy * dy);
+
+                // 4. Pokud je pixel mezi vnitřní a vnější hranicí, nakreslíme ho!
+                if (distance >= rIn && distance <= rOut) {
+
+                    // Tady zapisujete pixely
+                    raster.setPixel(x, y, color.getRGB());
+                }
             }
-            x++; // Posuneme se o pixel doprava
         }
     }
 
